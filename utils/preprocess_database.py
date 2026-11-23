@@ -16,6 +16,11 @@ from utils.process_ligand import processLigand
 from utils.process_protein import processProtein
 from utils.affinity_dict import affinitydict
 
+def load_id_set(filepath):
+    """Reads a newline-delimited list of PDB IDs into a stripped set."""
+    with open(filepath, "r") as f:
+        return {line.strip() for line in f if line.strip()}
+
 def preprocess_database(dict_, database_dir, save_path, save=False):
     # create a global .pt dataset that runs features for all 
     # only preprocess all features if not globally done alr
@@ -28,6 +33,9 @@ def preprocess_database(dict_, database_dir, save_path, save=False):
     # if not os.path.exists(save_path):
     # Utilise save keyword to recalculate features
     if save:
+        testDict = load_id_set('./database/test.txt')                
+        validateDict = load_id_set('./database/valid.txt')
+
         aff_dict = dict_
         base_path = Path(database_dir)
 
@@ -49,8 +57,14 @@ def preprocess_database(dict_, database_dir, save_path, save=False):
                         'protein': p.graph,
                         'affinity': target,
                         'pdb_id': pdb_id
-                    }         
-                    _save = save_path + f"{pdb_id}.pt"
+                    }
+                    
+                    if pdb_id in testDict:
+                        _save = save_path + f"test/{pdb_id}.pt"
+                    elif pdb_id in validateDict:
+                        _save = save_path + f"validate/{pdb_id}.pt"
+                    else:         
+                        _save = save_path + f"train/{pdb_id}.pt"
                     torch.save(obj, _save)         
 
                 except Exception as e:
