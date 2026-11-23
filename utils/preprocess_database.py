@@ -60,4 +60,4 @@ def preprocess_database(dict_, database_dir, save_path, save=False):
 
 if __name__ == "__main__":
     # RUN USING THIS COMMAND: python -m utils.preprocess_database
-    preprocess_database(affinitydict(), './database/sample/', './database/sample/test/', save=True)
+    preprocess_database(affinitydict(), './database/P-L/', './database/seperated/', save=True)
