@@ -11,7 +11,7 @@ import math
 
 
 class IndividualPTDataset(Dataset):
-    def __init__(self, ligand_3d, protein_3d, folder_path="./database/sample/test/"):
+    def __init__(self, ligand_3d, protein_3d, folder_path="database/seperated/test/"):
         super().__init__()
         self.folder = Path(folder_path)
         self.file_paths = sorted(list(self.folder.glob("*.pt")))

@@ -51,7 +51,7 @@ def main():
     dataset = IndividualPTDataset(
     ligand_3d=args.ligand_3d,
     protein_3d=args.protein_3d,
-    folder_path="./database/sample/test"
+    folder_path="database/seperated/train/"
     )
     print(f"Found {len(dataset)} preprocessed .pt files.")
 
