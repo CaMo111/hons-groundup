@@ -41,9 +41,9 @@ def test(model, lig3d, prot3d):
 
     train_loader = DataLoader(
         dataset, 
-        batch_size=1, 
+        batch_size=32, 
         shuffle=True, 
-        num_workers=1,         
+        num_workers=4,         
         persistent_workers=True
     )
 
@@ -58,8 +58,6 @@ def test(model, lig3d, prot3d):
             y = batch['affinity'].to(device)
 
             outputs = model(ligand_b, protein_b)
-
-            print(outputs)
 
             loss_ = loss(outputs, y.squeeze(-1))
             total_loss += loss_.item()

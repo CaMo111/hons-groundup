@@ -17,7 +17,7 @@ import argparse
 NUMEPOCHS = 10
 BATCH_SIZE = 32
 LIGAND_3D = False # 
-PROTEIN_3D = True  #
+PROTEIN_3D = False  #
 
 class IndividualPTDataset(Dataset):
     def __init__(self, ligand_3d, protein_3d, folder_path="./database/sample/test/"):
@@ -59,7 +59,7 @@ def main():
         dataset, 
         batch_size=BATCH_SIZE, 
         shuffle=True, 
-        num_workers=1,         
+        num_workers=4,         
         persistent_workers=True
     )
 
@@ -107,9 +107,9 @@ def main():
 
         avg_loss = total_loss / len(train_loader)
         print(f"--- Epoch [{epoch+1}/{num_epochs}] Complete | Avg Loss: {avg_loss:.4f} ---")
-
-    print(os.getcwd())
-    torch.save(model.state_dict(), f"./models/weights_{'prot3d' if PROTEIN_3D else 'prot2d'}_{'mol3d' if LIGAND_3D else 'mol2d'}.pt")
+    
+    os.makedirs("./models", exist_ok=True)
+    torch.save(model.state_dict(), f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt")
     test(model, args.ligand_3d, args.protein_3d)
     return
 
