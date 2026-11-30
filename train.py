@@ -5,6 +5,7 @@ from torch_geometric.nn import PNAConv
 from models.model import AffinityLock
 from utils.affinity_dict import affinitydict
 from utils.preprocess_database import preprocess_database
+from utils.test_model import test
 import os 
 import torch
 from torch_geometric.loader import DataLoader
@@ -13,6 +14,7 @@ from torch.utils.data import Dataset
 import argparse
 
 # LIGAND/PROTEIN_3D: FALSE IF ONLY SCALAR, TRUE IF UTILISING 3D FEATURES
+NUMEPOCHS = 10
 BATCH_SIZE = 32
 LIGAND_3D = False # 
 PROTEIN_3D = True  #
@@ -81,7 +83,7 @@ def main():
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
     model.train()
-    num_epochs = 100
+    num_epochs = NUMEPOCHS
 
     for epoch in range(num_epochs):
         total_loss = 0.0
@@ -106,7 +108,10 @@ def main():
         avg_loss = total_loss / len(train_loader)
         print(f"--- Epoch [{epoch+1}/{num_epochs}] Complete | Avg Loss: {avg_loss:.4f} ---")
 
-    
+    print(os.getcwd())
+    torch.save(model.state_dict(), f"./models/weights_{'prot3d' if PROTEIN_3D else 'prot2d'}_{'mol3d' if LIGAND_3D else 'mol2d'}.pt")
+    test(model, args.ligand_3d, args.protein_3d)
+    return
 
 if __name__ == "__main__":
     main()
