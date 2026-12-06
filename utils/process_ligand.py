@@ -14,10 +14,11 @@ class processLigand():
 
     def __init__(self, ligand_pdb='./P-L/2011-2019/4b60/4b60_ligand.mol2', isSmileStringInput=False):
         self.pathstr_ = ligand_pdb
-        print('init molecule')
+        # print('init molecule')
+        # print('path str,', self.pathstr_)
         if isSmileStringInput:
             raise ValueError(f"CURRENTLY CASTING MOL2 -> RDKIT MOL, FOR ACTUAL IMPLEMENTATION MUST BE ABLE TO PARSE SMILE STR")
-        self.mol = Chem.MolFromMol2File(self.pathstr_, removeHs=False)
+        self.mol = Chem.MolFromSmiles(ligand_pdb) # passing in smile string instead now Chem.MolFromMol2File(self.pathstr_, removeHs=False)
         if self.mol is None:
             raise ValueError(f"Could not parse MOL2 file: {self.pathstr_}")
 
