@@ -14,7 +14,7 @@ from torch.utils.data import Dataset
 import argparse
 
 # LIGAND/PROTEIN_3D: FALSE IF ONLY SCALAR, TRUE IF UTILISING 3D FEATURES
-NUMEPOCHS = 10
+NUMEPOCHS = 100
 BATCH_SIZE = 32
 LIGAND_3D = False # 
 PROTEIN_3D = False  #
