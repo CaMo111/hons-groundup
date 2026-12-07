@@ -279,6 +279,7 @@ class processProtein():
         self.protein_frame = protein_backbones
 
         # if first and last residues dont have all 4 atoms in (N, CA, C, O) then clip them off
+        # 
         n_atoms = self.protein_frame.n_atoms
         atoms = [atom.name for atom in self.protein_frame.top.atoms]
         atom_concat = ''.join(atoms)
@@ -293,14 +294,23 @@ class processProtein():
         # IE RES_COORDS[0] = FIRST RESIDUE, RES_COORDS[0][0] = THE X,Y,Z COORDINATE OF THE FIRST ATOM OF THE RESIDUE
         atom_coords = self.protein_frame.xyz
         n_residues = self.protein_frame.top.n_residues
-        res_coords = atom_coords.reshape(n_residues,4,3)
 
+        # The below throws an error in the event that there exists 1 or more residues in the protein sequence that are missing one or more of the NCAOCO backbones
+        # atoms. To fix this we simply add an edge case to check if its one of these 95~ from our DB (or input), and retain nodes (residues) with length 4
+        if atom_coords.size != n_residues*4*3:
+            print('PROTEIN', protein_pdb, 'HAS 1 OR MORE RESIDUES WITH CORRUPT BACKBONE DIMENSIONS')
+            keep = [a.index for r in self.protein_frame.top.residues if r.n_atoms == 4 for a in r.atoms]
+            self.protein_frame = self.protein_frame.atom_slice(keep)
+            atom_coords = self.protein_frame.xyz
+            n_residues = self.protein_frame.top.n_residues
+
+        res_coords = atom_coords.reshape(n_residues,4,3)
         #cast to angstrom, since we calculate within 3-4 angstrom for features
         res_coords = res_coords * 10
 
         #convert residue names to integers for ML 
         # Get the actual residue identities for each atom as an index
-        res_names = [res.name for res in protein_backbones.top.residues]
+        res_names = [res.name for res in self.protein_frame.top.residues]
         res_1letter_names = [self.PROTEIN_3LETTER_1LETTER_MAP[res] for res in res_names]
         res_idents = [self.PROTEIN_1LETTER_INT_MAP[res] for res in res_1letter_names]
 

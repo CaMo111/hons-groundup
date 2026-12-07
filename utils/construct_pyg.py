@@ -10,7 +10,6 @@ def construct_graph(nodes, edges):
     n_residues = node_scalar.shape[0]
     
     edge_index = torch.tensor([[i, j] for i in range(n_residues) for j in range(n_residues)], dtype=torch.long).t().contiguous()
-
     edge_scalar = torch.tensor(edges[0], dtype=torch.float32).flatten(0,1)
     edge_vector = torch.tensor(edges[1], dtype=torch.float32)
 
@@ -39,7 +38,7 @@ def construct_graph(nodes, edges):
         num_nodes=n_residues
     )
     # pyg_data = pyg.data.Data(x=node_features, edge_index=edge_index, edge_attr=edge_attr, num_nodes=n_residues)
-    
+
     return pyg_data
 
 

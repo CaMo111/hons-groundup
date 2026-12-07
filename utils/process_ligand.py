@@ -12,13 +12,24 @@ from utils.construct_pyg import construct_graph
 
 class processLigand():
 
-    def __init__(self, ligand_pdb='./P-L/2011-2019/4b60/4b60_ligand.mol2', isSmileStringInput=False):
+    def __init__(self, smilestring, ligand_pdb, isSmileStringInput=False):
         self.pathstr_ = ligand_pdb
         print('init molecule')
         print('path str,', self.pathstr_)
         if isSmileStringInput:
             raise ValueError(f"CURRENTLY CASTING MOL2 -> RDKIT MOL, FOR ACTUAL IMPLEMENTATION MUST BE ABLE TO PARSE SMILE STR")
-        self.mol = Chem.MolFromSmiles(ligand_pdb) # passing in smile string instead now Chem.MolFromMol2File(self.pathstr_, removeHs=False)
+        
+        # FOR SOME 240 FROM THE DATABASE, THE SMILE STRING IS MISSING, USE THE MOL2 FILE TO GENERATE IT INSTEAD. Could also consider 
+        # constructing from first principles for a weird peptide.
+        if len(smilestring)==0:
+            self.mol = Chem.MolFromMol2File(ligand_pdb)
+            print('molfrommol2 file', self.mol)
+        else:
+            self.mol = Chem.MolFromSmiles(smilestring) # passing in smile string instead now Chem.MolFromMol2File(self.pathstr_, removeHs=False)
+            #corrupted smile string, try mol2 file as backup (only 34 of these in 20k db)
+            if self.mol == None:
+                self.mol = Chem.MolFromMol2File(ligand_pdb)
+
         if self.mol is None:
             raise ValueError(f"Could not parse MOL2 file: {self.pathstr_}")
 

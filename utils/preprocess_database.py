@@ -103,15 +103,12 @@ def preprocess_database(dict_, database_dir, save_path, save=False):
                 protein_file = pdb_dir / f"{pdb_id}_protein.pdb"
                 #ligand_file = pdb_dir / f"{pdb_id}_ligand.mol2"
                 ligand_file = pdb_dir / f"{pdb_id}_ligand.mol2"
-
                 smilestr = smile_dict[pdb_id]
 
-
-
-                print(pdb_id, protein_file, ligand_file)
+                print("processing", pdb_id)
                 
                 try:
-                    l = processLigand(smilestr) #pass smile into ligand processing instead of mol2 file 
+                    l = processLigand(smilestr, ligand_file) #pass smile into ligand processing instead of mol2 file 
                     p = processProtein(protein_file)
                     target = torch.tensor([aff_dict[pdb_id]], dtype=torch.float)
                     obj = {
@@ -139,5 +136,4 @@ def preprocess_database(dict_, database_dir, save_path, save=False):
 
 if __name__ == "__main__":
     # RUN USING THIS COMMAND: python -m utils.preprocess_database
-    # pdb2smiles()
     preprocess_database(affinitydict(), './database/P-L/', './database/seperated/', save=True)
