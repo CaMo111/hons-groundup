@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=processdatabase
 #SBATCH --array=998
-#SBATCH --time=24:00:00               # Max runtime (HH:MM:SS) - adjust if Minion takes longer
+#SBATCH --time=13:00:00               # Max runtime (HH:MM:SS) - adjust if Minion takes longer
 #SBATCH --mem=32G                       # RAM per job
 #SBATCH --cpus-per-task=1
 #SBATCH --output=logs/%a.out      
@@ -11,5 +11,9 @@
 mkdir -p logs
 
 source .venv/bin/activate
+
+rm -rf database/seperated/test/*
+rm -rf database/seperated/train/*
+rm -rf database/seperated/validate/*
 
 python -m utils.preprocess_database
