@@ -1,3 +1,4 @@
+weights/*
 models/*.pt
 logs/*
 models/__pycache__/

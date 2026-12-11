@@ -256,7 +256,7 @@ class processProtein():
     AA_POLAR_NEUTRAL = defaultdict(lambda: 0, {aa: 1 for aa in POLAR_NEUTRAL_LIST})
 
 
-    def __init__(self, protein_pdb='./P-L/2011-2019/4b60/4b60_protein.pdb'):
+    def __init__(self, esm_model, esm_tokenizer, protein_pdb='./P-L/2011-2019/4b60/4b60_protein.pdb'):
         self.pathstr_ = protein_pdb
         self.protein_frame = md.load(self.pathstr_) # frame which has atoms etc.
         
@@ -317,13 +317,14 @@ class processProtein():
 
         self.res_coords = res_coords
         self.res_idents = res_idents
+        #self.res_1letter_names = res_1letter_names
         # pass in the protein (residue/atoms/coords) with the sequence identities to construct 3D GNN Node features, as well as the specific protein we are dealing with
         # compute and collect node features 
         # what is the outputted shape? 
         # a tuple of scalar features then vector features ie (scalar-feats, vector-feats)
         # where scalar is shape (n-residues, 25), that is 25 1 dimensional scalar features representing physical properties
         # and vector features shape (n-residues, 3, 3); that is 3, 3 dimensional vectors, the the second index representing which feat and last 3 representing x,y,z
-        self.nodes = compute_residue_node_features(self.res_coords, self.res_idents, self) 
+        self.nodes = compute_residue_node_features(self.res_coords, self.res_idents, esm_model, esm_tokenizer, self) 
         
         #print('residuefeaturenodes', pdb.nodes)
         # edge features split into SCALAR FEATURES then VECTOR FEATURES

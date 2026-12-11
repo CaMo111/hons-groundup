@@ -1,0 +1,15 @@
+[project]
+name = "hons-groundup"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "esm>=3.5.1",
+    "ipdb>=0.13.13",
+    "mdtraj>=1.11.2",
+    "netcdf4>=1.7.5.1.post1",
+    "pyyaml>=6.0.4",
+    "rdkit>=2026.9.3",
+    "torch>=2.15.0",
+    "torch-geometric>=2.8.1",
+    "tqdm>=4.70.1",
+]

@@ -8,7 +8,7 @@ def normalise(vecs, axis=-1, eps=1e-8):
     norms = np.linalg.norm(vecs, axis=axis, keepdims=True)
     return np.divide(vecs, norms, out=np.zeros_like(vecs), where=norms!=0)
 
-def compute_residue_node_features(res_coords, res_idents, protein):
+def compute_residue_node_features(res_coords, res_idents, esm_model, esm_tokenizer, protein):
     # Dihedral angles (phi, psi, omega)
     dihedral_coords = res_coords[:,:3,:]
     dihedral_coords = dihedral_coords.reshape(-1, 3) # Now N, CA, C, N, CA, C, ...
@@ -84,7 +84,15 @@ def compute_residue_node_features(res_coords, res_idents, protein):
     residuePosEncFeats = calc_pos_encoding(res_indexs, n_embeds=8)
     #print('positional encoding features:', residuePosEncFeats)
 
-    ### FOR NOW WE SKIP ESM2 EMBEDDINGS
+    ### USING ESM-C COMMANDS HERE FOR NOW CAN MAKE THIS MORE MODULAR LATER
+    seq = "".join(protein.PROTEIN_INT_1LETTER_MAP[i] for i in res_idents)
+    inputs = esm_tokenizer([seq], return_tensors="pt")
+    inputs = {k: v.to(esm_model.device) for k, v in inputs.items()}
+    with torch.inference_mode():
+        out = esm_model(**inputs)
+
+    residueESMFeats = out.last_hidden_state[0, 1:-1, :].detach().float().cpu().numpy()
+
     ### COLLATE FEATURES:
     # np concat => joins arrays along an existing axis (ie same num of dimensions)
     # np.stack joins array along a new axis (ie num of dim ++)
@@ -92,6 +100,7 @@ def compute_residue_node_features(res_coords, res_idents, protein):
     vectorFeatures = np.stack([residueForwardFeatures, residueBackwardFeatures, residueSidechainFeats], axis=1)
     #print(type(scalarFeatures), type(vectorFeatures))
     nodeFeatures=(scalarFeatures, vectorFeatures)
+    print("NODE FEATURES", nodeFeatures)
 
     return nodeFeatures
 

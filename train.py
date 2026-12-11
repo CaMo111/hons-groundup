@@ -1,5 +1,3 @@
-from utils.process_ligand import processLigand
-from utils.process_protein import processProtein
 import torch_geometric as pyg
 from torch_geometric.nn import PNAConv 
 from models.model import AffinityLock
@@ -17,7 +15,7 @@ import argparse
 NUMEPOCHS = 100
 BATCH_SIZE = 32
 LIGAND_3D = False # 
-PROTEIN_3D = False  #
+PROTEIN_3D = True  #
 
 class IndividualPTDataset(Dataset):
     def __init__(self, ligand_3d, protein_3d, folder_path="./database/sample/test/"):
