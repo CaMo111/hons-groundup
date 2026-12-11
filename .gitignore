@@ -1,3 +1,5 @@
+.venv_pythonvenvmovedtouv
+m3_current.txt
 weights/*
 models/*.pt
 logs/*
