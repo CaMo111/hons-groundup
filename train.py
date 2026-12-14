@@ -33,7 +33,6 @@ class IndividualPTDataset(Dataset):
 
     def __getitem__(self, idx):
         obj = torch.load(self.file_paths[idx], weights_only=False)
-        print('obj=', obj)
         return obj
 
 def main():
@@ -74,10 +73,15 @@ def main():
     else:
         protein_edge_dim = None
 
+    try:
+        esm_dim = prot.x_esm.shape[1]
+    except:
+        esm_dim = None
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    model = AffinityLock(ligand_dim, protein_dim, protein_edge_dim, ligand_3d=args.ligand_3d, protein_3d=args.protein_3d).to(device)
+    model = AffinityLock(ligand_dim, protein_dim, protein_edge_dim, esm_dim, ligand_3d=args.ligand_3d, protein_3d=args.protein_3d).to(device)
     loss = torch.nn.MSELoss()
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
