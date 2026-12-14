@@ -33,6 +33,7 @@ class IndividualPTDataset(Dataset):
 
     def __getitem__(self, idx):
         obj = torch.load(self.file_paths[idx], weights_only=False)
+        print('obj=', obj)
         return obj
 
 def main():

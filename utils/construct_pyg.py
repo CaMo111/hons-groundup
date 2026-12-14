@@ -3,7 +3,7 @@ import torch
 import torch_geometric as pyg
 import sys
 
-def construct_graph(nodes, edges):
+def construct_graph(nodes, edges, extra_node_feats=None):
     # always in tuple form of (scalar, vector), even when not in 3D.
     node_scalar = torch.tensor(nodes[0], dtype=torch.float32)
     node_vector = torch.tensor(nodes[1], dtype=torch.float32)
@@ -27,7 +27,6 @@ def construct_graph(nodes, edges):
         edge_vector = edge_vector[keep_indices,:]
 
     edge_attr = (edge_scalar, edge_vector)
-
     
     pyg_data = pyg.data.Data(
         x=node_scalar,           
@@ -37,8 +36,10 @@ def construct_graph(nodes, edges):
         edge_vec=edge_vector, 
         num_nodes=n_residues
     )
-    # pyg_data = pyg.data.Data(x=node_features, edge_index=edge_index, edge_attr=edge_attr, num_nodes=n_residues)
 
+    x_esm = extra_node_feats.get("x_esm") if extra_node_feats else None
+    if x_esm is not None:
+        pyg_data.x_esm = torch.as_tensor(x_esm, dtype=torch.float32)
     return pyg_data
 
 

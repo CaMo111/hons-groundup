@@ -324,12 +324,14 @@ class processProtein():
         # a tuple of scalar features then vector features ie (scalar-feats, vector-feats)
         # where scalar is shape (n-residues, 25), that is 25 1 dimensional scalar features representing physical properties
         # and vector features shape (n-residues, 3, 3); that is 3, 3 dimensional vectors, the the second index representing which feat and last 3 representing x,y,z
-        self.nodes = compute_residue_node_features(self.res_coords, self.res_idents, esm_model, esm_tokenizer, self) 
+        self.nodes, self.esm_prot = compute_residue_node_features(self.res_coords, self.res_idents, self, esm_model, esm_tokenizer) 
         
         #print('residuefeaturenodes', pdb.nodes)
         # edge features split into SCALAR FEATURES then VECTOR FEATURES
         self.edges = compute_residue_edge_features(self.res_coords, self.res_idents, self)
-        self.graph = construct_graph(self.nodes, self.edges)
+        self.graph = construct_graph(self.nodes, self.edges, extra_node_feats={
+            "x_esm": self.esm_prot
+        })
 
     # protein_frame = pdb.protein_frame
     # # retain only backbone atoms (ie backbones atoms)
