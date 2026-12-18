@@ -2,7 +2,6 @@ import torch_geometric as pyg
 from torch_geometric.nn import PNAConv 
 from models.model import AffinityLock
 from utils.affinity_dict import affinitydict
-from utils.preprocess_database import preprocess_database
 from utils.test_model import test
 import os 
 import torch
