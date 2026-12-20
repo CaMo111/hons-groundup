@@ -74,7 +74,7 @@ def main():
     validation_loader = DataLoader(
         validation_dataset, 
         batch_size=BATCH_SIZE, 
-        shuffle=True, 
+        shuffle=False, 
         num_workers=4,         
         persistent_workers=True
     )
@@ -104,8 +104,14 @@ def main():
     loss = torch.nn.MSELoss()
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
-    # model.train()
+    model.train()
     num_epochs = NUMEPOCHS
+
+    os.makedirs("./models", exist_ok=True)
+    save_path = f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt"
+    patience = 20
+    optimalval_loss = float('inf') 
+    epochs_noimprovement = 0
 
     for epoch in range(num_epochs):
         model.train()
@@ -143,15 +149,25 @@ def main():
                 pred = model.forward(ligand_b, protein_b)
                 loss_ = loss(pred, y.squeeze(-1))
 
-                validation_loss += loss_
+                validation_loss += loss_.item()
+
         avg_val_loss = validation_loss / len(validation_loader)
 
-        print(f"--- Epoch [{epoch+1}/{num_epochs}] VALIDATION Complete | Avg Loss: {avg_val_loss:.4f} ---")
+        #print(f"--- Epoch [{epoch+1}/{num_epochs}] VALIDATION Complete | Avg Loss: {avg_val_loss:.4f} ---")
+        if avg_val_loss < optimalval_loss:
+            print(f"--- VALIDATION Epoch [{epoch+1}/{num_epochs}], NEW BEST LOSS ACHIEVED, MODEL SAVED | Validation Loss: {avg_val_loss:.4f} --- \n")
+            optimalval_loss = avg_val_loss
+            epochs_noimprovement = 0 
+            torch.save(model.state_dict(), save_path)
+        else:
+            # check if exceeded validation max steps
+            epochs_noimprovement += 1 
+            print(f"--- VALIDATION Epoch [{epoch+1}/{num_epochs}], SKIPPING, LOSS HAS NOT IMPROVED {epochs_noimprovement} / {patience} --- \n")
+            if epochs_noimprovement >= patience:
+                print(f"--- {epochs_noimprovement} / {patience}, STOPPING PREEMPTIVELY")
+                break
 
-
-    
-    os.makedirs("./models", exist_ok=True)
-    torch.save(model.state_dict(), f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt")
+    model.load_state_dict(torch.load(save_path, weights_only=True))
     test(model, args.ligand_3d, args.protein_3d)
     return
 
