@@ -8,7 +8,7 @@ from pathlib import Path
 from torch.utils.data import Dataset
 import argparse
 import math
-
+import time
 
 class IndividualPTDataset(Dataset):
     def __init__(self, ligand_3d, protein_3d, folder_path="database/seperated/test/"):
@@ -31,6 +31,7 @@ class IndividualPTDataset(Dataset):
 def test(model, lig3d, prot3d):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     loss = torch.nn.MSELoss()
+    mae_loss = torch.nn.L1Loss()
 
     dataset = IndividualPTDataset(
     ligand_3d=lig3d,
@@ -49,8 +50,10 @@ def test(model, lig3d, prot3d):
 
     model.eval()
 
+    t0 = time.perf_counter()
     with torch.no_grad():
         total_loss = 0.0
+        total_mae = 0.0
 
         for step, batch in enumerate(train_loader):
             ligand_b = batch['ligand'].to(device)
@@ -61,11 +64,18 @@ def test(model, lig3d, prot3d):
 
             loss_ = loss(outputs, y.squeeze(-1))
             total_loss += loss_.item()
+            total_mae += mae_loss(outputs, y.squeeze(-1)).item()
 
-        avg_loss = total_loss / len(train_loader)
-        print(f"--- Avg MSE Loss: {avg_loss:.4f} ---")
-        print(f"--- Avg RMSE Loss: {math.sqrt(avg_loss):.4f} ---")
-        return 
+    avg_loss = total_loss / len(train_loader)
+    total_time = time.perf_counter() - t0
+    runtime_smol = total_time/len(dataset)
+    avg_mae = total_mae / len(train_loader)
+
+    print(f"--- Avg MSE Loss: {avg_loss:.4f} ---")
+    print(f"--- Avg RMSE Loss: {math.sqrt(avg_loss):.4f} ---")
+    print(f"--- Avg MAE Loss: {avg_mae:.4f} ---")
+    print(f"--- Runtime s/mol: {runtime_smol} ---")
+    return 
 
 
 # if __name__ == "__main__":

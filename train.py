@@ -11,7 +11,7 @@ from torch.utils.data import Dataset
 import argparse
 
 # LIGAND/PROTEIN_3D: FALSE IF ONLY SCALAR, TRUE IF UTILISING 3D FEATURES
-NUMEPOCHS = 100
+NUMEPOCHS = 300
 BATCH_SIZE = 32
 LIGAND_3D = False # 
 PROTEIN_3D = True  #
@@ -45,6 +45,8 @@ def main():
     #preprocess this over the entire database and use torch.save 
     # https://github.com/pyg-team/pytorch_geometric/blob/master/examples/graph_gps.py
     dict_ = affinitydict()
+    
+    # TRAINING 
     dataset = IndividualPTDataset(
     ligand_3d=args.ligand_3d,
     protein_3d=args.protein_3d,
@@ -59,6 +61,24 @@ def main():
         num_workers=4,         
         persistent_workers=True
     )
+
+    # VALIDATION
+    validation_dataset = IndividualPTDataset(
+    ligand_3d=args.ligand_3d,
+    protein_3d=args.protein_3d,
+    folder_path="database/seperated/validate/"
+    )
+
+    print(f"Found {len(validation_dataset)} preprocessed (validation) .pt files.")
+
+    validation_loader = DataLoader(
+        validation_dataset, 
+        batch_size=BATCH_SIZE, 
+        shuffle=True, 
+        num_workers=4,         
+        persistent_workers=True
+    )
+
 
     lig = dataset[0]['ligand']
     ligand_dim = (lig.x.shape[1], lig.x_vec) if args.ligand_3d else (lig.x.shape[1], 0)
@@ -84,12 +104,14 @@ def main():
     loss = torch.nn.MSELoss()
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
-    model.train()
+    # model.train()
     num_epochs = NUMEPOCHS
 
     for epoch in range(num_epochs):
+        model.train()
         total_loss = 0.0
 
+        # TRAIN LOOP
         for step, batch in enumerate(train_loader):
             ligand_b = batch['ligand'].to(device)
             protein_b = batch['protein'].to(device)
@@ -109,6 +131,24 @@ def main():
 
         avg_loss = total_loss / len(train_loader)
         print(f"--- Epoch [{epoch+1}/{num_epochs}] Complete | Avg Loss: {avg_loss:.4f} ---")
+
+        # VALIDATE LOOP
+        model.eval()
+        validation_loss = 0.0
+        with torch.no_grad():
+            for batch in validation_loader:
+                ligand_b = batch['ligand'].to(device)
+                protein_b = batch['protein'].to(device)
+                y = batch['affinity'].to(device)
+                pred = model.forward(ligand_b, protein_b)
+                loss_ = loss(pred, y.squeeze(-1))
+
+                validation_loss += loss_
+        avg_val_loss = validation_loss / len(validation_loader)
+
+        print(f"--- Epoch [{epoch+1}/{num_epochs}] VALIDATION Complete | Avg Loss: {avg_val_loss:.4f} ---")
+
+
     
     os.makedirs("./models", exist_ok=True)
     torch.save(model.state_dict(), f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt")

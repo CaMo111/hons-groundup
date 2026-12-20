@@ -54,7 +54,7 @@ class Ligand2DEncoder(nn.Module):
         x = self.proj(x)
         for conv in self.convs:
             x = conv(x, graph.edge_index, graph.batch)
-        return global_mean_pool(x, graph.batch)
+        return global_mean_pool(x, graph.batch) # pooling << 
 
 class Protein2DEncoder(nn.Module):
     # GCN conv is graph convolutional network that conducts message passing to features,
