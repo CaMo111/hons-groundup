@@ -162,7 +162,7 @@ def main():
         else:
             # check if exceeded validation max steps
             epochs_noimprovement += 1 
-            print(f"--- VALIDATION Epoch [{epoch+1}/{num_epochs}], SKIPPING, LOSS HAS NOT IMPROVED {epochs_noimprovement} / {patience} --- \n")
+            print(f"--- VALIDATION Epoch [{epoch+1}/{num_epochs}], SKIPPING, LOSS (Validation Loss: {avg_val_loss:.4f} , Best validation loss: {optimalval_loss:.4f} ) HAS NOT IMPROVED {epochs_noimprovement} / {patience} --- \n")
             if epochs_noimprovement >= patience:
                 print(f"--- {epochs_noimprovement} / {patience}, STOPPING PREEMPTIVELY")
                 break
