@@ -38,9 +38,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ligand_3d", action="store_true", default=LIGAND_3D)
     parser.add_argument("--protein_3d", action="store_true", default=PROTEIN_3D)
+    parser.add_argument("--num_epochs", type=int, action="store", default=NUMEPOCHS)
     args = parser.parse_args()
     print('ARGS:', args)
-    print(f"Config -> LIGAND_3D: {args.ligand_3d} | PROTEIN_3D: {args.protein_3d}")
+    print(f"Config -> LIGAND_3D: {args.ligand_3d} | PROTEIN_3D: {args.protein_3d} | NUMBER OF EPOCHS: {args.num_epochs}")
     #these take protein_pdb and ligand_pdb strings pointing to the relative .pdb file
     #preprocess this over the entire database and use torch.save 
     # https://github.com/pyg-team/pytorch_geometric/blob/master/examples/graph_gps.py
@@ -105,7 +106,7 @@ def main():
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
     model.train()
-    num_epochs = NUMEPOCHS
+    num_epochs = args.num_epochs
 
     os.makedirs("./models", exist_ok=True)
     save_path = f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt"
