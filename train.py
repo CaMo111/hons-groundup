@@ -16,6 +16,12 @@ BATCH_SIZE = 32
 LIGAND_3D = False # 
 PROTEIN_3D = True  #
 
+#ESM FUSION PARAMS
+ESM_MODEL = "ESMC-600M"
+ESM_HDIM = 64
+ESM_SCALAR_HDIM = 64
+ESM_OUTPUT_DIM = 64
+
 class IndividualPTDataset(Dataset):
     def __init__(self, ligand_3d, protein_3d, folder_path="./database/sample/test/"):
         super().__init__()
@@ -39,9 +45,15 @@ def main():
     parser.add_argument("--ligand_3d", action="store_true", default=LIGAND_3D)
     parser.add_argument("--protein_3d", action="store_true", default=PROTEIN_3D)
     parser.add_argument("--num_epochs", type=int, action="store", default=NUMEPOCHS)
+    parser.add_argument("--esm_model", action="store", default=ESM_MODEL)
+
+    parser.add_argument("--esm_hdim", type=int, action="store", default=ESM_HDIM)
+    parser.add_argument("--esm_scalar_hdim", type=int, action="store", default=ESM_SCALAR_HDIM)
+    parser.add_argument("--esm_output_dim", type=int, action="store", default=ESM_OUTPUT_DIM)
     args = parser.parse_args()
+
     print('ARGS:', args)
-    print(f"Config -> LIGAND_3D: {args.ligand_3d} | PROTEIN_3D: {args.protein_3d} | NUMBER OF EPOCHS: {args.num_epochs}")
+    print(f"Config -> LIGAND_3D: {args.ligand_3d} | PROTEIN_3D: {args.protein_3d} | NUMBER OF EPOCHS: {args.num_epochs} | ESM MODEL: {args.esm_model}")
     #these take protein_pdb and ligand_pdb strings pointing to the relative .pdb file
     #preprocess this over the entire database and use torch.save 
     # https://github.com/pyg-team/pytorch_geometric/blob/master/examples/graph_gps.py
@@ -93,15 +105,19 @@ def main():
     else:
         protein_edge_dim = None
 
-    try:
+
+    if args.esm_model:
         esm_dim = prot.x_esm.shape[1]
-    except:
+    else:
         esm_dim = None
+
+    esm_hdims = (args.esm_hdim, args.esm_scalar_hdim, args.esm_output_dim)
+    print("ESM H DIMS = ", esm_hdims)
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    model = AffinityLock(ligand_dim, protein_dim, protein_edge_dim, esm_dim, ligand_3d=args.ligand_3d, protein_3d=args.protein_3d).to(device)
+    model = AffinityLock(ligand_dim, protein_dim, protein_edge_dim, esm_dim, esm_hdims, ligand_3d=args.ligand_3d, protein_3d=args.protein_3d).to(device)
     loss = torch.nn.MSELoss()
     optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
 
@@ -109,7 +125,7 @@ def main():
     num_epochs = args.num_epochs
 
     os.makedirs("./models", exist_ok=True)
-    save_path = f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}.pt"
+    save_path = f"./models/weights_{'prot3d' if args.protein_3d else 'prot2d'}_{'mol3d' if args.ligand_3d else 'mol2d'}_{args.esm_model}_{args.esm_hdim}.pt"
     patience = 20
     optimalval_loss = float('inf') 
     epochs_noimprovement = 0
